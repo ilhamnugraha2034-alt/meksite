@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Confess Anonim</title>
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --card:#111827;        /* gray-900 */
+      --muted:#94a3b8;       /* slate-400 */
+      --text:#e5e7eb;        /* gray-200 */
+      --accent:#22c55e;      /* green-500 */
+      --danger:#ef4444;      /* red-500 */
+      --ring:#334155;        /* slate-700 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+      background: radial-gradient(1200px 600px at 80% -20%, #1e293b 0, transparent 70%), var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    .container{
+      max-width:900px; margin:40px auto; padding:24px;
+    }
+    header{
+      display:flex; align-items:center; gap:12px; margin-bottom:16px;
+    }
+    .logo{
+      width:42px; height:42px; display:grid; place-items:center; border-radius:12px;
+      background:linear-gradient(135deg,#10b981, #22c55e);
+      font-weight:700; color:#072e1f; box-shadow:0 10px 30px rgba(34,197,94,.3);
+    }
+    h1{margin:0; font-size:1.6rem}
+    p.muted{color:var(--muted); margin:.25rem 0 0}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), transparent), var(--card);
+      border:1px solid #1f2937; border-radius:16px; padding:18px; box-shadow:0 8px 30px rgba(0,0,0,.25);
+    }
+    .grid{display:grid; gap:16px}
+    @media(min-width:840px){ .grid{grid-template-columns:1.2fr .8fr} }
+
+    label{font-weight:600; display:block; margin-bottom:6px}
+    input[type="text"], select, textarea{
+      width:100%; background:#0b1220; color:var(--text); border:1px solid var(--ring);
+      border-radius:12px; padding:12px 14px; outline:none;
+    }
+    input:focus, select:focus, textarea:focus{ border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.25) }
+    textarea{min-height:140px; resize:vertical}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .hint{font-size:.9rem; color:var(--muted)}
+    .counter{margin-left:auto; font-variant-numeric:tabular-nums}
+    .btn{
+      cursor:pointer; border:0; padding:12px 16px; border-radius:12px; font-weight:700;
+      transition:transform .05s ease, box-shadow .2s ease;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#22c55e,#16a34a); color:#062910;
+      box-shadow:0 8px 24px rgba(34,197,94,.35);
+    }
+    .btn-primary:active{ transform:translateY(1px) }
+    .btn-ghost{background:transparent; border:1px solid var(--ring); color:var(--text)}
+    .preview{
+      border:1px dashed var(--ring); border-radius:12px; padding:12px; min-height:64px; white-space:pre-wrap
+    }
+    .list{display:grid; gap:12px; margin-top:18px}
+    .item{
+      background:#0b1220; border:1px solid #1f2937; border-radius:14px; padding:14px;
+    }
+    .item .meta{display:flex; gap:10px; align-items:center; color:var(--muted); font-size:.9rem}
+    .tag{padding:2px 8px; border:1px solid #1f2937; border-radius:999px}
+    .danger{color:var(--danger)}
+    .empty{color:var(--muted); text-align:center; padding:24px}
+    footer{margin-top:28px; color:var(--muted); font-size:.9rem}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">CF</div>
+      <div>
+        <h1>Confess Anonim</h1>
+        <p class="muted">Tulis curhatmu secara sopan & aman. Nama boleh kosong.</p>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- FORM -->
+      <div class="card">
+        <form id="confessForm" autocomplete="off">
+          <div class="row">
+            <div style="flex:1 1 220px">
+              <label for="alias">Nama/Panggilan (opsional)</label>
+              <input id="alias" name="alias" type="text" placeholder="mis. 'Anon', 'Si B'…">
+            </div>
+            <div style="flex:1 1 180px">
+              <label for="kategori">Kategori</label>
+              <select id="kategori" name="kategori" required>
+                <option value="Umum">Umum</option>
+                <option value="Cinta">Cinta</option>
+                <option value="Sekolah/Kampus">Sekolah/Kampus</option>
+                <option value="Pekerjaan">Pekerjaan</option>
+                <option value="Keluarga">Keluarga</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label for="pesan">Isi Confess</label>
+            <textarea id="pesan" name="pesan" maxlength="300" placeholder="Tulis dengan sopan (maks. 300 karakter)" required></textarea>
+            <div class="row">
+              <span class="hint">Hindari SARA/kebencian. Patuhi etika.</span>
+              <span class="counter" id="counter">0/300</span>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label>Pratinjau</label>
+            <div class="preview" id="preview" aria-live="polite"></div>
+          </div>
+
+          <div class="row" style="margin-top:14px">
+            <button type="submit" class="btn btn-primary">Kirim Confess</button>
+            <button type="button" id="resetBtn" class="btn btn-ghost">Bersihkan</button>
+            <button type="button" id="clearAllBtn" class="btn btn-ghost danger" title="Hapus semua confess di perangkat ini">Hapus Semua</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- LIST -->
+      <div class="card">
+        <div class="row" style="align-items:baseline">
+          <h2 style="margin:0">Daftar Confess</h2>
+          <span class="hint" id="totalInfo"></span>
+        </div>
+        <div id="list" class="list">
+          <div class="empty" id="empty">Belum ada confess. Jadilah yang pertama!</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Dibuat untuk belajar HTML+JS dasar. Data disimpan di <code>localStorage</code> perangkat ini (bukan server).
+    </footer>
+  </div>
+
+  <script>
+    // --- UTIL ---
+    const $ = (q,root=document)=>root.querySelector(q);
+
+    const STORAGE_KEY = 'confess.items.v1';
+
+    function loadItems(){
+      try{
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
+      }catch{ return [] }
+    }
+    function saveItems(items){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+    function timeString(d=new Date()){
+      return d.toLocaleString('id-ID', { dateStyle:'medium', timeStyle:'short' });
+    }
+
+    // --- STATE ---
+    let items = loadItems();
+
+    // --- ELEMENTS ---
+    const form = $('#confessForm');
+    const alias = $('#alias');
+    const kategori = $('#kategori');
+    const pesan = $('#pesan');
+    const preview = $('#preview');
+    const counter = $('#counter');
+    const list = $('#list');
+    const empty = $('#empty');
+    const totalInfo = $('#totalInfo');
+    const resetBtn = $('#resetBtn');
+    const clearAllBtn = $('#clearAllBtn');
+
+    // --- RENDER ---
+    function renderList(){
+      list.innerHTML = '';
+      if(items.length === 0){
+        list.appendChild(empty);
+        empty.style.display = 'block';
+        totalInfo.textContent = '';
+        return;
+      }
+      empty.style.display = 'none';
+      totalInfo.textContent = `(${items.length} confess)`;
+
+      items.slice().reverse().forEach((it, idx) => {
+        const card = document.createElement('article');
+        card.className = 'item';
+        card.innerHTML = `
+          <div class="meta">
+            <span class="tag">${it.kategori}</span>
+            <span>•</span>
+            <span>${it.alias || 'Anon'}</span>
+            <span>•</span>
+            <time datetime="${new Date(it.ts).toISOString()}">${timeString(new Date(it.ts))}</time>
+          </div>
+          <div style="margin-top:8px; white-space:pre-wrap">${escapeHTML(it.pesan)}</div>
+          <div class="row" style="margin-top:10px; justify-content:flex-end">
+            <button class="btn btn-ghost" data-del="${it.id}">Hapus</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function escapeHTML(str){
+      return str.replace(/[&<>"']/g, m => (
+        { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#39;' }[m]
+      ));
+    }
+
+    // --- EVENTS ---
+    function updatePreview(){
+      const text = pesan.value.trim();
+      preview.textContent = text || 'Teks confess akan tampil di sini…';
+      counter.textContent = `${text.length}/300`;
+      if(text.length > 300){ counter.classList.add('danger') } else { counter.classList.remove('danger') }
+    }
+
+    pesan.addEventListener('input', updatePreview);
+    updatePreview();
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+
+      const text = pesan.value.trim();
+      if(text.length === 0){
+        alert('Isi confess tidak boleh kosong.');
+        pesan.focus(); return;
+      }
+      if(text.length > 300){
+        alert('Melebihi 300 karakter. Mohon dipersingkat.');
+        return;
+      }
+
+      const item = {
+        id: crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2),
+        alias: alias.value.trim(),
+        kategori: kategori.value,
+        pesan: text,
+        ts: Date.now()
+      };
+      items.push(item);
+      saveItems(items);
+
+      form.reset();
+      updatePreview();
+      renderList();
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      form.reset();
+      updatePreview();
+      alias.focus();
+    });
+
+    clearAllBtn.addEventListener('click', ()=>{
+      if(confirm('Hapus semua confess yang tersimpan di perangkat ini?')){
+        items = [];
+        saveItems(items);
+        renderList();
+      }
+    });
+
+    list.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-del]');
+      if(!btn) return;
+      const id = btn.getAttribute('data-del');
+      items = items.filter(it => it.id !== id);
+      saveItems(items);
+      renderList();
+    });
+
+    // --- INIT ---
+    renderList();
+  </script>
+</body>
+</html>
